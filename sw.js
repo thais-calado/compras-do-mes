@@ -1,4 +1,4 @@
-const CACHE = 'compras-v1';
+const CACHE = 'compras-v2';
 const ARQS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARQS))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
