@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f6b4f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Compras">
+<title>Compras do Mês</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root{
+    --bg:#f5f3ee; --card:#ffffff; --ink:#1f2a24; --muted:#6b756f; --line:#e3e0d8;
+    --accent:#2f6b4f; --accent-soft:#e3efe8; --danger:#b3402f; --done:#eef3ef;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#151917; --card:#1f2522; --ink:#e9eeeb; --muted:#9aa59f; --line:#2f3733;
+      --accent:#6fbf95; --accent-soft:#25352c; --danger:#e07a68; --done:#1a221e;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#151917; --card:#1f2522; --ink:#e9eeeb; --muted:#9aa59f; --line:#2f3733;
+    --accent:#6fbf95; --accent-soft:#25352c; --danger:#e07a68; --done:#1a221e;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font:16px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+  body{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+  header{position:sticky;top:0;z-index:5;background:var(--bg);
+    padding:calc(12px + env(safe-area-inset-top)) 16px 8px;border-bottom:1px solid var(--line)}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  h1{font-size:20px;margin:0}
+  .menu-btn{background:none;border:1px solid var(--line);color:var(--ink);border-radius:10px;
+    padding:6px 12px;font-size:15px}
+  .summary{display:flex;gap:16px;margin:8px 0 6px;font-size:14px;color:var(--muted)}
+  .summary b{color:var(--ink);font-size:16px}
+  .bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+  .tools{display:flex;gap:8px;margin-top:10px}
+  .tools input{flex:1;min-width:0;padding:9px 12px;border:1px solid var(--line);border-radius:10px;
+    background:var(--card);color:var(--ink);font-size:16px}
+  .chips{display:flex;gap:6px;margin-top:8px;overflow-x:auto;scrollbar-width:none}
+  .chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);
+    border-radius:999px;padding:6px 12px;font-size:14px}
+  .chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  main{padding:12px 16px;display:flex;flex-direction:column;gap:10px;max-width:720px;margin:0 auto}
+  .item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;
+    display:grid;grid-template-columns:76px 1fr 48px;gap:10px;align-items:start}
+  .item.done{background:var(--done);opacity:.75}
+  .item.done .nome{text-decoration:line-through}
+  .foto{width:76px;height:76px;border-radius:10px;border:1px dashed var(--line);background:var(--bg);
+    display:flex;align-items:center;justify-content:center;overflow:hidden;color:var(--muted);
+    font-size:12px;text-align:center;padding:0;cursor:pointer}
+  .foto img{width:100%;height:100%;object-fit:cover}
+  .fields{display:flex;flex-direction:column;gap:4px;min-width:0}
+  .fields input,.fields select{width:100%;min-width:0;border:1px solid transparent;background:transparent;
+    color:var(--ink);font-size:15px;padding:3px 6px;border-radius:6px}
+  .fields input:focus,.fields select:focus{outline:none;border-color:var(--accent);background:var(--bg)}
+  .fields input::placeholder{color:var(--muted);opacity:.8}
+  .nome{font-weight:600;font-size:16px!important}
+  .row{display:flex;gap:6px;align-items:center}
+  .lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;flex:none;width:58px}
+  .compra{margin-top:4px;padding:6px;background:var(--accent-soft);border-radius:10px;display:flex;
+    align-items:center;gap:6px;flex-wrap:wrap}
+  .compra .lbl{width:auto;color:var(--accent);font-weight:600}
+  .step{width:32px;height:32px;border-radius:8px;border:none;background:var(--card);color:var(--ink);
+    font-size:18px;flex:none}
+  .compra input{width:58px!important;text-align:center;background:var(--card)!important;font-weight:600}
+  .compra select{width:auto!important;background:var(--card)!important}
+  .sub{font-size:13px;color:var(--muted);margin-left:auto}
+  .side{display:flex;flex-direction:column;align-items:center;gap:10px}
+  .check{width:44px;height:44px;border-radius:12px;border:2px solid var(--accent);background:var(--card);
+    color:#fff;font-size:24px;display:flex;align-items:center;justify-content:center;padding:0}
+  .item.done .check{background:var(--accent)}
+  .del{background:none;border:none;color:var(--muted);font-size:13px;padding:4px}
+  .empty{text-align:center;color:var(--muted);padding:40px 16px}
+  .fab{position:fixed;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:6;
+    background:var(--accent);color:#fff;border:none;border-radius:999px;padding:14px 20px;
+    font-size:16px;font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.2)}
+  dialog{border:none;border-radius:16px;padding:0;width:min(92vw,380px);background:var(--card);color:var(--ink)}
+  dialog::backdrop{background:rgba(0,0,0,.4)}
+  .sheet{display:flex;flex-direction:column}
+  .sheet button{background:none;border:none;border-bottom:1px solid var(--line);color:var(--ink);
+    text-align:left;padding:15px 18px;font-size:16px}
+  .sheet button small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+  .sheet button:last-child{border-bottom:none;color:var(--muted);text-align:center}
+  .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);
+    padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:10}
+  .toast.show{opacity:1}
+  .hidden{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <h1>🛒 Compras do Mês</h1>
+    <button class="menu-btn" id="menuBtn" aria-label="Menu">☰ Menu</button>
+  </div>
+  <div class="summary">
+    <span>Itens: <b id="sCount">0/0</b></span>
+    <span>Total previsto: <b id="sTotal">R$ 0,00</b></span>
+  </div>
+  <div class="bar"><i id="sBar"></i></div>
+  <div class="tools"><input id="busca" type="search" placeholder="Buscar produto ou marca…"></div>
+  <div class="chips" id="chips">
+    <button class="chip on" data-f="todos">Todos</button>
+    <button class="chip" data-f="mes">Comprar este mês</button>
+    <button class="chip" data-f="falta">Falta pegar</button>
+    <button class="chip" data-f="ok">Já no carrinho</button>
+  </div>
+</header>
+
+<main id="lista"></main>
+
+<button class="fab" id="addBtn">＋ Item</button>
+
+<input type="file" id="fotoInput" accept="image/*" capture="environment" class="hidden">
+<input type="file" id="importInput" accept="application/json,.json" class="hidden">
+
+<dialog id="menu">
+  <div class="sheet">
+    <button data-a="novoMes">🔄 Começar novo mês<small>Desmarca todos os checks (mantém produtos e valores)</small></button>
+    <button data-a="zerar">0️⃣ Zerar quantidades do mês<small>Para a mãe preencher o mês novo do zero</small></button>
+    <button data-a="exportar">📤 Enviar / salvar backup<small>Gera um arquivo com a lista e as fotos</small></button>
+    <button data-a="importar">📥 Abrir backup recebido<small>Substitui a lista deste celular</small></button>
+    <button data-a="fechar">Fechar</button>
+  </div>
+</dialog>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const UNIDADES = ['un','pct','cx','kg','g','L','ml','dz'];
+  let itens = [];
+  let filtro = 'todos';
+  let fotoAlvo = null;
+
+  // ---------- armazenamento local (IndexedDB) ----------
+  const DB_NAME = 'compras-do-mes', STORE = 'itens';
+  let dbp = null;
+  function db(){
+    if (dbp) return dbp;
+    dbp = new Promise((res, rej) => {
+      const r = indexedDB.open(DB_NAME, 1);
+      r.onupgradeneeded = () => r.result.createObjectStore(STORE, {keyPath:'id'});
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    });
+    return dbp;
+  }
+  async function tx(mode, fn){
+    const d = await db();
+    return new Promise((res, rej) => {
+      const t = d.transaction(STORE, mode);
+      const out = fn(t.objectStore(STORE));
+      t.oncomplete = () => res(out && out.result !== undefined ? out.result : out);
+      t.onerror = () => rej(t.error);
+    });
+  }
+  const carregar = () => tx('readonly', s => s.getAll());
+  const salvar = it => tx('readwrite', s => s.put(it)).catch(() => toast('Não consegui salvar'));
+  const remover = id => tx('readwrite', s => s.delete(id));
+  const limparTudo = () => tx('readwrite', s => s.clear());
+
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{});
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+  // ---------- utilidades ----------
+  const brl = v => (Number(v)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+  const num = s => { const n = parseFloat(String(s).replace(/\./g,'').replace(',','.')); return isNaN(n)?0:n; };
+  const numIn = s => { const n = parseFloat(String(s).replace(',','.')); return isNaN(n)?0:n; };
+  const fmtValor = v => v ? Number(v).toFixed(2).replace('.',',') : '';
+  const fmtQ = v => v ? String(v).replace('.',',') : '';
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+  const esc = s => String(s??'').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),2200); }
+
+  const timers = {};
+  function salvarDepois(it){ clearTimeout(timers[it.id]); timers[it.id] = setTimeout(()=>salvar(it), 400); }
+
+  // ---------- render ----------
+  function visiveis(){
+    const q = document.getElementById('busca').value.trim().toLowerCase();
+    return itens.filter(it => {
+      if (q && !((it.nome||'')+' '+(it.marca||'')).toLowerCase().includes(q)) return false;
+      if (filtro==='mes') return it.compraQtd > 0;
+      if (filtro==='falta') return it.compraQtd > 0 && !it.comprado;
+      if (filtro==='ok') return it.comprado;
+      return true;
+    });
+  }
+
+  function cardHTML(it){
+    const opts = UNIDADES.map(u => `<option ${u===it.compraUnid?'selected':''}>${u}</option>`).join('');
+    return `
+    <div class="item ${it.comprado?'done':''}" data-id="${it.id}">
+      <button class="foto" data-act="foto" aria-label="Foto do produto">
+        ${it.foto ? `<img src="${it.foto}" alt="">` : '📷<br>foto'}
+      </button>
+      <div class="fields">
+        <input class="nome" data-k="nome" value="${esc(it.nome)}" placeholder="Nome do produto">
+        <div class="row"><span class="lbl">Marca</span><input data-k="marca" value="${esc(it.marca)}" placeholder="ex.: Tio João"></div>
+        <div class="row"><span class="lbl">Qtd/emb.</span><input data-k="qtd" value="${esc(it.qtd)}" placeholder="ex.: pacote 5 kg"></div>
+        <div class="row"><span class="lbl">Valor R$</span><input data-k="valor" inputmode="decimal" value="${fmtValor(it.valor)}" placeholder="0,00"></div>
+        <div class="compra">
+          <span class="lbl">Comprar:</span>
+          <button class="step" data-act="menos">−</button>
+          <input data-k="compraQtd" inputmode="decimal" value="${fmtQ(it.compraQtd)}" placeholder="0">
+          <button class="step" data-act="mais">+</button>
+          <select data-k="compraUnid">${opts}</select>
+          <span class="sub" data-sub>${subtotal(it)}</span>
+        </div>
+      </div>
+      <div class="side">
+        <button class="check" data-act="check" aria-label="Comprado">${it.comprado?'✓':''}</button>
+        <button class="del" data-act="del">apagar</button>
+      </div>
+    </div>`;
+  }
+
+  // subtotal = valor informado × quantidade a comprar
+  function subtotal(it){
+    if (!it.valor || !it.compraQtd) return '';
+    return '= ' + brl(it.valor * it.compraQtd);
+  }
+
+  function render(){
+    const lista = document.getElementById('lista');
+    const vs = visiveis();
+    if (!itens.length){
+      lista.innerHTML = `<div class="empty">Nenhum produto ainda.<br>Toque em <b>＋ Item</b> para começar.</div>`;
+    } else if (!vs.length){
+      lista.innerHTML = `<div class="empty">Nada neste filtro.</div>`;
+    } else {
+      lista.innerHTML = vs.map(cardHTML).join('');
+    }
+    resumo();
+  }
+
+  function resumo(){
+    const doMes = itens.filter(i => i.compraQtd > 0);
+    const ok = doMes.filter(i => i.comprado).length;
+    const total = doMes.reduce((s,i) => s + (i.valor||0)*(i.compraQtd||0), 0);
+    document.getElementById('sCount').textContent = `${ok}/${doMes.length}`;
+    document.getElementById('sTotal').textContent = brl(total);
+    document.getElementById('sBar').style.width = doMes.length ? (ok/doMes.length*100)+'%' : '0';
+  }
+
+  const achar = el => { const c = el.closest('.item'); return c && itens.find(i => i.id === c.dataset.id); };
+
+  // ---------- edição ----------
+  const lista = document.getElementById('lista');
+  lista.addEventListener('input', e => {
+    const k = e.target.dataset.k; if (!k) return;
+    const it = achar(e.target); if (!it) return;
+    if (k==='valor') it.valor = num(e.target.value);
+    else if (k==='compraQtd') it.compraQtd = numIn(e.target.value);
+    else it[k] = e.target.value;
+    const sub = e.target.closest('.item').querySelector('[data-sub]'); if (sub) sub.textContent = subtotal(it);
+    resumo(); salvarDepois(it);
+  });
+  lista.addEventListener('change', e => {
+    const it = achar(e.target); if (!it) return;
+    if (e.target.dataset.k==='valor') e.target.value = fmtValor(it.valor);
+    salvar(it);
+  });
+  lista.addEventListener('click', e => {
+    const b = e.target.closest('[data-act]'); if (!b) return;
+    const it = achar(b); if (!it) return;
+    const card = b.closest('.item');
+    const a = b.dataset.act;
+    if (a==='check'){
+      it.comprado = !it.comprado;
+      if (it.comprado && !it.compraQtd) it.compraQtd = 1;
+      salvar(it);
+      if (filtro==='falta' || filtro==='ok') render();
+      else { card.outerHTML = cardHTML(it); resumo(); }
+    } else if (a==='mais' || a==='menos'){
+      const passo = ['kg','L'].includes(it.compraUnid) ? 0.5 : (['g','ml'].includes(it.compraUnid) ? 100 : 1);
+      it.compraQtd = Math.max(0, Math.round(((it.compraQtd||0) + (a==='mais'?passo:-passo))*100)/100);
+      card.querySelector('[data-k="compraQtd"]').value = fmtQ(it.compraQtd);
+      card.querySelector('[data-sub]').textContent = subtotal(it);
+      resumo(); salvar(it);
+    } else if (a==='foto'){
+      fotoAlvo = it; document.getElementById('fotoInput').click();
+    } else if (a==='del'){
+      if (confirm(`Apagar "${it.nome||'este item'}"?`)){
+        itens = itens.filter(i => i !== it); remover(it.id); render();
+      }
+    }
+  });
+
+  // ---------- foto (reduzida para ocupar pouco espaço) ----------
+  document.getElementById('fotoInput').addEventListener('change', async e => {
+    const f = e.target.files[0]; e.target.value = '';
+    if (!f || !fotoAlvo) return;
+    try {
+      fotoAlvo.foto = await reduzir(f, 500, 0.72);
+      await salvar(fotoAlvo); render();
+    } catch { toast('Não consegui ler a foto'); }
+  });
+  function reduzir(file, max, q){
+    return new Promise((res, rej) => {
+      const img = new Image(), url = URL.createObjectURL(file);
+      img.onload = () => {
+        const r = Math.min(1, max/Math.max(img.width, img.height));
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.width*r); c.height = Math.round(img.height*r);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg', q));
+      };
+      img.onerror = rej; img.src = url;
+    });
+  }
+
+  // ---------- adicionar ----------
+  document.getElementById('addBtn').addEventListener('click', async () => {
+    const it = {id:uid(), nome:'', marca:'', qtd:'', valor:0, compraQtd:0, compraUnid:'un', comprado:false, foto:'', criado:Date.now()};
+    itens.unshift(it); await salvar(it);
+    document.getElementById('busca').value = '';
+    setFiltro('todos');
+    const n = lista.querySelector('.nome'); if (n){ n.focus(); n.scrollIntoView({block:'center'}); }
+  });
+
+  // ---------- filtros e busca ----------
+  function setFiltro(f){
+    filtro = f;
+    document.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c.dataset.f===f));
+    render();
+  }
+  document.getElementById('chips').addEventListener('click', e => { const c = e.target.closest('.chip'); if (c) setFiltro(c.dataset.f); });
+  document.getElementById('busca').addEventListener('input', render);
+
+  // ---------- menu ----------
+  const menu = document.getElementById('menu');
+  document.getElementById('menuBtn').addEventListener('click', () => menu.showModal());
+  menu.addEventListener('click', async e => {
+    if (e.target === menu) return menu.close();
+    const b = e.target.closest('[data-a]'); if (!b) return;
+    const a = b.dataset.a; menu.close();
+    if (a==='novoMes'){
+      if (!confirm('Desmarcar todos os itens comprados?')) return;
+      for (const it of itens){ if (it.comprado){ it.comprado=false; await salvar(it); } }
+      render(); toast('Pronto para um novo mês');
+    } else if (a==='zerar'){
+      if (!confirm('Zerar a coluna "Comprar" de todos os itens?')) return;
+      for (const it of itens){ it.compraQtd=0; it.comprado=false; await salvar(it); }
+      render(); toast('Quantidades zeradas');
+    } else if (a==='exportar') exportar();
+    else if (a==='importar') document.getElementById('importInput').click();
+  });
+
+  // ---------- backup / troca entre celulares ----------
+  async function exportar(){
+    const data = new Date().toISOString().slice(0,10);
+    const nome = `compras-do-mes-${data}.json`;
+    const blob = new Blob([JSON.stringify({app:'compras-do-mes', versao:1, data, itens})], {type:'application/json'});
+    const file = new File([blob], nome, {type:'application/json'});
+    if (navigator.canShare && navigator.canShare({files:[file]})){
+      try { await navigator.share({files:[file], title:'Lista de compras do mês'}); return; }
+      catch(err){ if (err && err.name==='AbortError') return; }
+    }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = nome; a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href), 2000);
+    toast('Backup salvo em Downloads');
+  }
+  document.getElementById('importInput').addEventListener('change', async e => {
+    const f = e.target.files[0]; e.target.value = '';
+    if (!f) return;
+    try {
+      const j = JSON.parse(await f.text());
+      if (!j || !Array.isArray(j.itens)) throw 0;
+      if (!confirm(`Substituir a lista deste celular por ${j.itens.length} itens do backup?`)) return;
+      await limparTudo();
+      itens = j.itens.map(normalizar);
+      for (const it of itens) await salvar(it);
+      setFiltro('todos'); toast('Lista importada');
+    } catch { toast('Arquivo inválido'); }
+  });
+
+  function normalizar(it){
+    return {
+      id: it.id || uid(), nome: it.nome||'', marca: it.marca||'', qtd: it.qtd||'',
+      valor: Number(it.valor)||0, compraQtd: Number(it.compraQtd)||0,
+      compraUnid: UNIDADES.includes(it.compraUnid) ? it.compraUnid : 'un',
+      comprado: !!it.comprado, foto: it.foto||'', criado: it.criado||Date.now()
+    };
+  }
+
+  // ---------- início ----------
+  carregar().then(r => {
+    itens = (r||[]).map(normalizar).sort((a,b) => (a.nome||'').localeCompare(b.nome||'','pt-BR'));
+    render();
+  }).catch(() => { toast('Armazenamento indisponível neste navegador'); render(); });
+})();
+</script>
+</body>
+</html>
